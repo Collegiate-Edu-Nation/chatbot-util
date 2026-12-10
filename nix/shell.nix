@@ -17,6 +17,7 @@
         else
           ''
             export CYPRESS_RUN_BINARY=${pkgs.cypress}/bin/Cypress
+            export CHATBOT_UTIL_CYPRESS_BROWSER="''${CHATBOT_UTIL_CYPRESS_BROWSER:-${pkgs.lib.getExe pkgs.ungoogled-chromium}}"
           ''
       )
       + ''

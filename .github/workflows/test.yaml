@@ -54,5 +54,8 @@ jobs:
           sudo env "NIX_CONFIG=access-tokens = github.com=$GH_TOKEN" \
             nix run github:nix-darwin/nix-darwin -- switch --flake '.#ci'
 
+      - name: Install Ungoogled Chromium for Cypress
+        run: brew install --cask ungoogled-chromium
+
       - name: Run the testScript
         run: /run/current-system/sw/bin/testScript

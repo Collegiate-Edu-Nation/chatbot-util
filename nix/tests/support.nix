@@ -4,6 +4,11 @@
 { pkgs }:
 
 let
+  browser =
+    if pkgs.stdenv.hostPlatform.isDarwin then
+      "/Applications/Chromium.app/Contents/MacOS/Chromium"
+    else
+      pkgs.lib.getExe pkgs.ungoogled-chromium;
   ollama = pkgs.ollama-cpu;
 
   tinyModel = pkgs.fetchurl {
@@ -65,12 +70,20 @@ let
 
   cypress = pkgs.writeShellApplication {
     name = "chatbot-util-cypress";
-    runtimeInputs = [
+    runtimeInputs = pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
       pkgs.coreutils
       pkgs.nodejs
-    ]
-    ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.xvfb-run ];
+      pkgs.xvfb-run
+    ];
     text = ''
+      ${pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
+        # cypress probes chromium using macOS arch flags, so keep GNU arch off PATH
+        export PATH="${pkgs.nodejs}/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+        if [[ $(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' /Applications/Chromium.app/Contents/Info.plist) != io.ungoogled-software.ungoogled-chromium ]]; then
+          echo 'Install the Ungoogled Chromium app: brew install --cask ungoogled-chromium' >&2
+          exit 1
+        fi
+      ''}
       test_home=$(mktemp -d)
       trap 'rm -rf "$test_home"' EXIT
 
@@ -78,7 +91,6 @@ let
       export CYPRESS_INSTALL_BINARY=0
       export CYPRESS_RUN_BINARY=${cypressBinary}
       export HOME="$test_home"
-      mkdir -p /tmp/chatbot-util-cypress
 
       runner=${cypressCli}/lib/node_modules/chatbot-util-cypress-runner
       test_project="$test_home/project"
@@ -92,7 +104,7 @@ let
       ${pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux "xvfb-run --auto-servernum "}node \
         "$runner/node_modules/cypress/bin/cypress" \
         run \
-        --browser electron \
+        --browser ${pkgs.lib.escapeShellArg browser} \
         --config baseUrl=http://127.0.0.1:9090 \
         --project "$test_project"
     '';

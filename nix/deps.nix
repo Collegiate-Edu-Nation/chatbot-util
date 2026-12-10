@@ -43,6 +43,7 @@
       prettier
       taplo
     ]
+    ++ lib.optional stdenv.hostPlatform.isLinux ungoogled-chromium
     ++ (with python314Packages; [
       # backend
       coverage

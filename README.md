@@ -169,6 +169,10 @@ git clone https://github.com/collegiate-edu-nation/chatbot-util.git
 Modify `src` as desired and add the changes<br>
 _The `build` and `format` scripts will be helpful here_
 
+### Cypress Browser
+
+Cypress prefers Ungoogled Chromium (included in the Linux Nix shell; on macOS run `brew install --cask ungoogled-chromium`). If unavailable, use Chromium, then Google Chrome. Set `CHATBOT_UTIL_CYPRESS_BROWSER=/absolute/path/to/browser` to select an executable explicitly.
+
 ### Parallelism
 
 This app intentionally submits requests to Ollama in a sequential manner as, in my testing, parallelism breaks Ollama's determinism in unpredictable ways
